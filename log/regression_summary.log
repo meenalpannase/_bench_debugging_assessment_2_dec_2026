@@ -1,0 +1,61 @@
+# =============================================================================
+# NOTE: ILLUSTRATIVE LOG. Not produced by a UVM simulator.
+#   Outcomes/counts/cycles/data come from running the real RTL in Icarus Verilog with
+#   an equivalent plain-SV harness (sim/sanity_tb.sv). UVM message layout is hand-written.
+#   Times = 25ns + 10ns*harness_cycle (approximate). Re-run sim/regress.sh for real logs.
+# =============================================================================
+
+REGRESSION SUMMARY  design: rtl/credit_link.sv   seeds: 1 2 3 4   tests: 5   runs: 20
+
+PASS criteria: UVM_ERROR==0 and UVM_FATAL==0 and zero assertion failures
+
+TEST                       SEED STATUS FIRST_FAIL   SIGNATURE                  UVM_ERR  UVM_FATAL SVA_FAILS
+credit_smoke_test          1    PASS   -            -                          0        0         0
+credit_rand_test           1    FAIL   205ns        RX_OVERFLOW+SB_LOST+SVA    4        0         282
+credit_slow_rx_test        1    FAIL   105ns        RX_OVERFLOW+SB_LOST        2        0         0
+credit_fast_rx_test        1    FAIL   105ns        SVA_CREDIT_RANGE           0        0         649
+credit_burst_idle_test     1    FAIL   485ns        RX_OVERFLOW+SB_LOST+SVA    14       0         349
+credit_smoke_test          2    FAIL   565ns        SVA_CREDIT_RANGE           0        0         74
+credit_rand_test           2    FAIL   105ns        SVA_CREDIT_RANGE           0        0         101
+credit_slow_rx_test        2    FAIL   105ns        RX_OVERFLOW+SB_LOST        2        0         0
+credit_fast_rx_test        2    FAIL   105ns        SVA_CREDIT_RANGE           0        0         649
+credit_burst_idle_test     2    FAIL   295ns        RX_OVERFLOW+SB_LOST+SVA    30       0         91
+credit_smoke_test          3    FAIL   345ns        SVA_CREDIT_RANGE           0        0         74
+credit_rand_test           3    FAIL   365ns        RX_OVERFLOW+SB_LOST+SVA    12       0         336
+credit_slow_rx_test        3    FAIL   105ns        RX_OVERFLOW+SB_LOST        2        0         0
+credit_fast_rx_test        3    FAIL   105ns        SVA_CREDIT_RANGE           0        0         649
+credit_burst_idle_test     3    FAIL   475ns        RX_OVERFLOW+SB_LOST+SVA    28       0         647
+credit_smoke_test          4    FAIL   525ns        SVA_CREDIT_RANGE           0        0         69
+credit_rand_test           4    FAIL   205ns        TIMEOUT(hang)+SVA          0        1         60
+credit_slow_rx_test        4    FAIL   105ns        RX_OVERFLOW+SB_LOST        2        0         0
+credit_fast_rx_test        4    FAIL   105ns        SVA_CREDIT_RANGE           0        0         649
+credit_burst_idle_test     4    FAIL   145ns        RX_OVERFLOW+SB_LOST+SVA    4        0         195
+
+TOTAL: 20 runs, 1 PASS, 19 FAIL
+
+FAILURE TRIAGE (grouped by signature, all traced to one root cause)
+SIGNATURE                  RUNS   EXAMPLE_RUN
+SVA_CREDIT_RANGE           8      credit_fast_rx_test seed=1
+RX_OVERFLOW+SB_LOST+SVA    6      credit_rand_test seed=1
+RX_OVERFLOW+SB_LOST        4      credit_slow_rx_test seed=1
+TIMEOUT(hang)+SVA          1      credit_rand_test seed=4
+
+ROOT CAUSE: BUG-001 credit counter ignores 'send' when 'credit_ret' is high (see bugs/BUG-001_credit_inflation.md)
+
+COVERAGE NOTE: cover property c_send_and_return (send and credit return in the same cycle), seed 1
+TEST                       HITS(buggy)    HITS(fixed)   
+credit_smoke_test          0              0             
+credit_rand_test           47             66            
+credit_slow_rx_test        1              1             
+credit_fast_rx_test        940            998           
+credit_burst_idle_test     36             9             
+  -> credit_smoke_test seed 1 never hits the bin, so the bug escapes there. Seeds 2-4 hit it and fail.
+
+RE-RUN WITH FIX: design: rtl/credit_link_fixed.sv  seeds: 1 2 3 4
+TEST                       SEEDS 1..4
+credit_smoke_test          PASS PASS PASS PASS
+credit_rand_test           PASS PASS PASS PASS
+credit_slow_rx_test        PASS PASS PASS PASS
+credit_fast_rx_test        PASS PASS PASS PASS
+credit_burst_idle_test     PASS PASS PASS PASS
+TOTAL: 20 runs, 20 PASS, 0 FAIL

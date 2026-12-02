@@ -1,0 +1,24 @@
+# =============================================================================
+# NOTE: ILLUSTRATIVE LOG. Not produced by a UVM simulator.
+#   Outcomes/counts/cycles/data come from running the real RTL in Icarus Verilog with
+#   an equivalent plain-SV harness (sim/sanity_tb.sv). UVM message layout is hand-written.
+#   Times = 25ns + 10ns*harness_cycle (approximate). Re-run sim/regress.sh for real logs.
+# =============================================================================
+
+UVM_INFO @ 0ns: reporter [RNTST] Running test credit_rand_test...
+Error: a_credit_range: credits=5 exceeds remote buffer size 4
+       Time: 205 ns  Scope: tb_top.dut.u_sva.a_credit_range  File: tb/credit_sva.sv
+       ... 59 further a_credit_range failures
+# 12 send/credit_return collisions in total. 4 + 12 = 16 is consistent with the 4-bit counter wrapping to 0:
+# the DUT now believes it has no credits, nothing is outstanding, so nobody ever returns one. Deadlock.
+# packets sent before the stall: 30 of 200
+UVM_FATAL @ 1000000ns: reporter [TIMEOUT] Watchdog timeout of '1ms' expired.
+
+--- UVM Report Summary ---
+** Report counts by severity
+UVM_INFO :    1
+UVM_WARNING : 0
+UVM_ERROR :   0
+UVM_FATAL :   1
+SVA failures: 60 (a_credit_range, first at 205ns, long before the hang)
+STATUS: FAIL (hang)

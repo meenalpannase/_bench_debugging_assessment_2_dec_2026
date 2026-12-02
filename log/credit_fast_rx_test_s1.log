@@ -1,0 +1,22 @@
+# =============================================================================
+# NOTE: ILLUSTRATIVE LOG. Not produced by a UVM simulator.
+#   Outcomes/counts/cycles/data come from running the real RTL in Icarus Verilog with
+#   an equivalent plain-SV harness (sim/sanity_tb.sv). UVM message layout is hand-written.
+#   Times = 25ns + 10ns*harness_cycle (approximate). Re-run sim/regress.sh for real logs.
+# =============================================================================
+
+UVM_INFO @ 0ns: reporter [RNTST] Running test credit_fast_rx_test...
+Error: a_credit_range: credits=5 exceeds remote buffer size 4
+       Time: 105 ns  Scope: tb_top.dut.u_sva.a_credit_range  File: tb/credit_sva.sv
+       ... 648 further a_credit_range failures (credits keeps drifting upward and wraps at 16)
+UVM_INFO @ end: uvm_test_top.env.sb [SB_SUMMARY] pushed=1000 received=1000 ok=1000 dropped=0 errors=0
+
+--- UVM Report Summary ---
+** Report counts by severity
+UVM_INFO :    3
+UVM_WARNING : 0
+UVM_ERROR :   0      <-- UVM report is clean
+UVM_FATAL :   0
+SVA failures: 649 (a_credit_range)   <-- only the assertion sees the bug; scoreboard and receiver model are happy
+Final DUT credits = 0 (true value is 4)
+STATUS: FAIL (assertion failures)

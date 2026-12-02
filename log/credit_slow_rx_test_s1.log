@@ -1,0 +1,27 @@
+# =============================================================================
+# NOTE: ILLUSTRATIVE LOG. Not produced by a UVM simulator.
+#   Outcomes/counts/cycles/data come from running the real RTL in Icarus Verilog with
+#   an equivalent plain-SV harness (sim/sanity_tb.sv). UVM message layout is hand-written.
+#   Times = 25ns + 10ns*harness_cycle (approximate). Re-run sim/regress.sh for real logs.
+# =============================================================================
+
+UVM_INFO @ 0ns: reporter [RNTST] Running test credit_slow_rx_test...
+UVM_INFO @ 0ns: reporter [UVMTOP] UVM testbench topology:
+  uvm_test_top (credit_slow_rx_test)  env (credit_env)  up_agt (up_agent)  rx (link_rx_model)  sb (credit_sb)
+# first send/credit_return collision at 75ns: DUT credit count gains one extra credit (net change should be zero). No message: nothing checks it yet
+UVM_ERROR @ 105ns: uvm_test_top.env.rx [RX_OVERFLOW] packet seq=5 arrived with remote buffer full (occ=4 depth=4)
+UVM_ERROR @ 105ns: uvm_test_top.env.sb [SB_LOST] packet seq=5 data=e3132cc6 was dropped by the receiver
+UVM_INFO @ end: uvm_test_top.env.sb [SB_SUMMARY] pushed=300 received=300 ok=299 dropped=1 errors=1
+
+--- UVM Report Summary ---
+** Report counts by severity
+UVM_INFO :    4
+UVM_WARNING : 0
+UVM_ERROR :   2
+UVM_FATAL :   0
+** Report counts by id
+[RNTST] 1
+[RX_OVERFLOW] 1
+[SB_LOST] 1
+[SB_SUMMARY] 1
+SVA failures: 0   (a_credit_range never fired: final credits=4, the lost packet's missing return cancelled the inflation)
