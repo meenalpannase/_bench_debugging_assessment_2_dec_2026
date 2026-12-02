@@ -1,0 +1,6 @@
+# one UVM test name per line
+credit_smoke_test
+credit_rand_test
+credit_slow_rx_test
+credit_fast_rx_test
+credit_burst_idle_test
